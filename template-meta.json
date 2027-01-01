@@ -3,5 +3,6 @@
   "description": "Open-source low-code platform for CRM, records and business workflows",
   "category": "Automation",
   "image": "https://raw.githubusercontent.com/two-workspaces/corteza/main/icon.svg",
-  "id": "d9c502b5-11ba-451d-aabe-c5d3ea6e4673"
+  "id": "d9c502b5-11ba-451d-aabe-c5d3ea6e4673",
+  "published": true
 }
