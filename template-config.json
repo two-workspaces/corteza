@@ -1,0 +1,173 @@
+{
+  "buckets": {},
+  "services": {
+    "f28b22fa-8217-4d0a-8477-0433ae49be07": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/corteza/main/icon.svg",
+      "name": "Corteza",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/corteza",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/healthcheck",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "volumeMounts": {
+        "79c95195-a936-4a0e-aa05-c126c808b9f0": {
+          "mountPath": "/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the owner, created on the first boot. Change it to yours before deploying: you sign in with it.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}Aa1",
+          "description": "Password of the owner. Generated; read it here to sign in. Used on the first boot only.",
+          "isOptional": false
+        },
+        "DOMAIN": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address of your Corteza without https://. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "DB_DSN": {
+          "defaultValue": "postgres://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+          "description": "Database on the private network; leave as is.",
+          "isOptional": false
+        },
+        "AUTH_JWT_SECRET": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs access tokens. Generated; a new value signs everyone out.",
+          "isOptional": false
+        },
+        "AUTH_CSRF_SECRET": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Protects the sign-in forms. Generated; leave as is.",
+          "isOptional": false
+        },
+        "AUTH_EXTERNAL_COOKIE_SECRET": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Protects sign-in through outside services. Generated; leave as is.",
+          "isOptional": false
+        },
+        "HTTP_CLIENT_RESTRICTED_NETWORKS": {
+          "defaultValue": "private",
+          "description": "Stops workflows and integrations from calling private addresses. Set to link-local if they must reach another service in this project.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port Corteza listens on; the Railway domain points here. Leave it at 8080.",
+          "isOptional": false
+        },
+        "SMTP_HOST": {
+          "defaultValue": "",
+          "description": "Optional: SMTP server for invitations and password resets. Railway allows outbound SMTP on the Pro plan and up.",
+          "isOptional": true
+        },
+        "SMTP_PORT": {
+          "defaultValue": "587",
+          "description": "SMTP port.",
+          "isOptional": true
+        },
+        "SMTP_USER": {
+          "defaultValue": "",
+          "description": "Optional: SMTP user name.",
+          "isOptional": true
+        },
+        "SMTP_PASS": {
+          "defaultValue": "",
+          "description": "Optional: SMTP password.",
+          "isOptional": true
+        },
+        "SMTP_FROM": {
+          "defaultValue": "",
+          "description": "Optional: sender address, like corteza@example.com.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Time for the first boot to wait for Postgres and prepare the database.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "20",
+          "description": "Time for open requests to finish before a redeploy stops Corteza.",
+          "isOptional": false
+        }
+      }
+    },
+    "ec43a522-3fed-481a-a506-01c667f25871": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+      },
+      "volumeMounts": {
+        "2744aaea-0f8e-48a1-96aa-35f686cd87c7": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "corteza",
+          "description": "Database user; leave as is.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "corteza",
+          "description": "Database name; leave as is.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory on the volume; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
