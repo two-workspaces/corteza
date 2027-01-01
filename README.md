@@ -41,7 +41,7 @@
 
 **Workflows and private addresses.** `HTTP_CLIENT_RESTRICTED_NETWORKS=private` stops workflows and integrations from calling services on your private network. Set it to `link-local` if they need to.
 
-**Memory and cost.** In our tests Corteza used 80 to 150 MB and Postgres about 100 MB, roughly $2 to $3 a month at Railway's price of $10 per GB, plus a little CPU and storage. Both fit plans with 0.5 GB per service.
+**Memory and cost.** In our tests Corteza used 80 to 150 MB and Postgres about 50 MB, roughly $2 a month at Railway's price of $10 per GB, plus a little CPU and storage. Both fit plans with 0.5 GB per service.
 
 **Backups.** Records, apps and users are in Postgres, attachments on the Corteza volume. Turn on Railway's volume backups for both.
 
